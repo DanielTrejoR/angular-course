@@ -1,0 +1,15 @@
+<aside class="w-64  h-full p-4">
+
+  <h2 class="text-xl font-bold mb-6">
+    Inventory Pro
+  </h2>
+
+  @for (item of menu; track item.route) {
+    <a
+      [routerLink]="item.route"
+      class="block py-2 px-3 rounded hover:bg-slate-700">
+      {{ item.label }}
+    </a>
+  }
+
+</aside>
