@@ -7,15 +7,20 @@
     </h1>
     <div class="flex items-center gap-3">
       <span class="font-medium text-white">
-        {{ userName() }}
+        {{ currentUserName() }}
       </span>
       @for (item of menu; track item.route) {
         <a
           [routerLink]="item.route"
-          class="text-white bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg">
+            class="text-white bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg"
+          >
           {{ item.label }}
         </a>
       }
+        <a
+          (click)="logout()"
+          class="text-white bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg"
+        >Logout</a>
     </div>
   </div>
 </header>

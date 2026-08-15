@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { User } from '../../services/user';
+import { UserService } from '../../services/user';
 
 @Component({
   selector: 'app-home',
@@ -8,9 +8,9 @@ import { User } from '../../services/user';
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
-  private userService = inject(User);
+  private userService = inject(UserService);
 
-  users: User[] = [];
+  users: UserService[] = [];
 
   ngOnInit(): void {
     this.cargarUsuarios();

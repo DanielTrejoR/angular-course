@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { Header } from '../../components/header/header';
-import { RouterOutlet, Router } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { inject } from '@angular/core';
 import { Sidebar } from "../../components/sidebar/sidebar";
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-main-layout',
@@ -15,10 +16,21 @@ import { Sidebar } from "../../components/sidebar/sidebar";
   styleUrl: './main-layout.css',
 })
 export class MainLayout {
-  protected readonly userName = signal('Dohko');
-  private router = inject(Router);
+  private auth = inject(Auth);
 
-  irLogin() {
-      this.router.navigate(['/login'])
+  ngOnInit() {
+    if (this.auth.isLoggedIn()) {
+
+      this.auth.loadUser().subscribe({
+        next: (user) => {
+          this.auth.setUser(user);
+        },
+        error: () => {
+          this.auth.logout();
+        }
+      });
+
+    }
+
   }
 }

@@ -1,0 +1,16 @@
+@if (loading()) {
+  <div class="flex items-center justify-center p-4">
+    <div class="w-10 h-10 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin"></div>
+  </div>
+}
+
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (!loading() && user()) {
+  <div>
+    <h1>{{ user()!.name }}</h1>
+    <p>{{ user()!.email }}</p>
+  </div>
+}

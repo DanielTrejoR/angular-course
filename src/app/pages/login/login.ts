@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms"
 import { Auth } from '../../services/auth';
 import { Router } from '@angular/router';
+import { LoginResponse } from '../../interfaces/login-response';
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule],
@@ -9,10 +10,10 @@ import { Router } from '@angular/router';
   styleUrl: './login.css',
 })
 export class Login {
-  private authService = inject(Auth);
+  private auth = inject(Auth);
   private fb = inject(FormBuilder);
   private router = inject(Router);
-  error = '';
+  error = signal<string | null>(null);
 
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -20,30 +21,28 @@ export class Login {
   });
 
   iniciarSesion() {
-    this.authService.obtenerDatos().subscribe({
-      next: (response) => {
-        console.log('Respuesta:', response);
-        console.log(response.name)
+     if (this.loginForm.invalid){
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.auth.login(
+      this.loginForm.controls.email.value,
+      this.loginForm.controls.password.value
+    ).subscribe({
+      next: (response: LoginResponse) => {
+        this.auth.setSession(
+          response.token,
+          response.user
+        );
+
+        this.router.navigate(['/dashboard']);
       },
-      error: (error) => {
-        console.error('Error:', error);
-      }
+      error: () => {
+        this.error.set(
+          'Correo o contraseña incorrectos'
+        );
+        }
     });
-    // if (this.loginForm.invalid){
-    //   this.loginForm.markAllAsTouched();
-    //   return;
-    // }
-
-    // const { email, password } = this.loginForm.getRawValue();
-
-    // const authenticated = this.authService.login(email, password);
-
-    // if (!authenticated) {
-    //     this.error = 'El correo o la contraseña son incorrectos.';
-    //     return;
-    // }
-    // this.error = '';
-
-    // this.router.navigate(['/dashboard']);
   }
 }

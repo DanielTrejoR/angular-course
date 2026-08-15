@@ -1,8 +1,7 @@
-import { Component } from '@angular/core';
-import { RouterLink } from "@angular/router";
-import { input } from '@angular/core';
-import { output } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from "@angular/router";
 import { MenuItem } from '../../interfaces/menu.interface';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-header',
@@ -11,14 +10,24 @@ import { MenuItem } from '../../interfaces/menu.interface';
   styleUrl: './header.css',
 })
 export class Header {
-  userName = input.required<string>();
+  private auth = inject(Auth);
+  private router = inject(Router)
+  welcomeMessage = this.auth.welcomeMessage;
+  currentUserName = this.auth.currentUserName;
+
   menu: MenuItem[] = [
     { label: 'Home', route: '/' },
-    { label: 'Login', route: '/login' }
   ];
-  loginClick = output<void>();
 
-  onLogin() {
-    this.loginClick.emit();
+  logout() {
+    this.auth.logout().subscribe({
+      next: () => this.finishLogout(),
+      error: () => this.finishLogout()
+    });
+  }
+
+  private finishLogout() {
+    this.auth.clearSession();
+    this.router.navigate(['/login']);
   }
 }
