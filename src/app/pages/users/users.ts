@@ -24,4 +24,30 @@ export class Users {
       }
     });
   }
+
+  eliminarUsuario(id: number) {
+
+    const confirmado = confirm(
+      '¿Estás seguro de eliminar este usuario?'
+    );
+
+    if (!confirmado) {
+      return;
+    }
+
+    this.userService.eliminarUsuario(id).subscribe({
+      next: () => {
+        this.users.update(users =>
+          users.filter(user => user.id !== id)
+        );
+      },
+
+      error: (error) => {
+        console.error(
+          'Error al eliminar usuario:',
+          error
+        );
+      }
+    });
+  }
 }

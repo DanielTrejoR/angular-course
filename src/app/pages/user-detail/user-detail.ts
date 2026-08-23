@@ -16,7 +16,9 @@ export class UserDetail {
   user = signal<UserInterface | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);
+
   constructor() {
+    this.loading.set(true)
     const id = Number(
       this.route.snapshot.paramMap.get('id')
     );
@@ -27,7 +29,7 @@ export class UserDetail {
         this.loading.set(false);
       },
       error: (error) => {
-        console.log(error)
+        this.error.set('Error al encontrar usuario')
         this.loading.set(false);
       }
     })

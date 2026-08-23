@@ -2,6 +2,7 @@ import { Service, signal, computed, inject } from '@angular/core';
 import { User } from '../interfaces/user.interface';
 import { HttpClient } from '@angular/common/http';
 import { LoginResponse } from '../interfaces/login-response';
+import { environment } from '../../environments/environment';
 
 @Service()
 export class Auth {
@@ -21,7 +22,7 @@ export class Auth {
   login(email: string, password: string){
 
       return this.http.post<LoginResponse>(
-      'http://127.0.0.1:8000/api/login',
+      `${environment.apiUrl}/login`,
         {
           email,
           password
@@ -31,7 +32,7 @@ export class Auth {
 
   loadUser() {
     return this.http.get<User>(
-      'http://127.0.0.1:8000/api/me'
+      `${environment.apiUrl}/me`
     );
   }
 
@@ -58,7 +59,7 @@ export class Auth {
     this._isAuthenticated.set(false);
     this._user.set(null);
     this._token.set(null);
-    
+
     localStorage.removeItem('token');
   }
   isLoggedIn() {
