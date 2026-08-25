@@ -5,29 +5,30 @@ import { ProductsInterfaces } from '../../../interfaces/products.interfaces';
 
 @Component({
   selector: 'app-products-index',
-  imports: [RouterLink, ],
+  imports: [RouterLink],
   templateUrl: './products-index.html',
   styleUrl: './products-index.css',
 })
 export class ProductsIndex {
-  private productService = inject(ProductService)
+  private productService = inject(ProductService);
   products = signal<ProductsInterfaces[]>([]);
-
+  loading = signal(true);
   constructor() {
     this.productService.getProducts().subscribe({
       next: (products) => {
-        console.log(products)
         this.products.set(products);
+        this.loading.set(false);
       },
       error: (err) => {
-        console.error(err)
+        console.error(err);
+        this.loading.set(false);
       },
     })
   }
 
   deleteProduct(id: number){
     const confirmado = confirm(
-      '¿Estás seguro de eliminar este usuario?'
+      '¿Estás seguro de eliminar este Producto?'
     );
 
     if (!confirmado) {
@@ -37,15 +38,12 @@ export class ProductsIndex {
     this.productService.deleteProduct(id).subscribe({
       next: () => {
         this.products.update(products =>
-          products.filter(user => user.id !== id)
+          products.filter(product => product.id !== id)
         );
       },
 
       error: (error) => {
-        console.error(
-          'Error al eliminar usuario:',
-          error
-        );
+        console.error('Error al cargar productos:', error);
       }
     });
   }

@@ -21,7 +21,7 @@ export class ProductsEdit {
   productForm = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
     sku: ['', [Validators.required]],
-    description: ['', []],
+    description: [''],
     price: [0, [Validators.required, Validators.min(0)]],
     stock: [0, [Validators.required]],
     active: [true, [Validators.required]],
@@ -37,7 +37,7 @@ export class ProductsEdit {
       next: (product) => {
         this.productForm.patchValue({
           name: product.name,
-          description: product.description,
+          description: product.description ?? '',
           sku: product.sku,
           price: product.price,
           stock: product.stock,
@@ -67,6 +67,20 @@ export class ProductsEdit {
       next: (product) => {
         this.loading.set(false);
         this.router.navigate(['/products'])
+      },
+      error: (error) => {
+        console.error(error);
+        if (error.status === 422) {
+
+          const errors = error.error.errors;
+
+          if (errors?.sku) {
+            this.productForm.controls.sku.setErrors({
+              server: errors.sku[0]
+            });
+          }
+        }
+        this.loading.set(false);
       }
     })
   }

@@ -35,10 +35,14 @@
             <td class="py-4 px-6 font-medium text-slate-900">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
-                  {{ product.id }}
+                  <a [routerLink]="['/products', product.id]">
+                    {{ product.id }}
+                  </a>
                 </div>
                 <div>
-                  <p class="font-semibold text-slate-800">{{ product.name }}</p>
+                  <a [routerLink]="['/products', product.id]">
+                    <p class="font-semibold text-slate-800">{{ product.name }}</p>
+                  </a>
                 </div>
               </div>
             </td>

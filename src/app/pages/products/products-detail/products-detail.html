@@ -3,18 +3,115 @@
     <div class="w-10 h-10 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin"></div>
   </div>
 }
-
 @if (error()) {
   <p class="text-red-500">{{ error() }}</p>
 }
 
 @if (!loading() && product()) {
-  <div>
-    <h1>{{ product()!.name }}</h1>
-    <p>{{ product()!.sku }}</p>
-    <p>{{ product()!.description }}</p>
-    <p>{{ product()!.price }}</p>
-    <p>{{ product()!.stock }}</p>
-    <p>{{ product()!.active ? 'Activo' : 'Inactivo' }}</p>
+<div class="max-w-6xl mx-auto p-6 bg-gray-50 min-h-screen">
+  <!-- Encabezado con estado y acciones rápidas -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 mb-6 border-b border-gray-200 gap-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold text-gray-900">{{ product()!.name }}</h1>
+        <span
+        class="px-2.5 py-0.5 text-xs font-semibold rounded-full "
+        [class]="{'text-red-700': !product()!.active, 'text-green-800': product()!.active}"
+        [class]="{'bg-red-100': !product()!.active, 'bg-green-100': product()!.active}"
+
+        >{{ product()!.active ? 'Activo' : 'Inactivo' }}</span>
+      </div>
+      <p class="text-sm text-gray-500 mt-1">SKU: {{ product()!.sku }}</p>
+    </div>
+    <div class="flex gap-3 w-full sm:w-auto">
+      <a
+      [routerLink]="['/products']"
+      class="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+        Regresar
+      </a>
+      <button
+      [routerLink]="['/products', product()!.id, 'edit']"
+      class="flex-1 sm:flex-none px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">
+        Editar Producto
+      </button>
+    </div>
   </div>
+
+  <!-- Contenido Principal -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Columna Izquierda: Detalles e Imagen (Ocupa 2 columnas) -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Tarjeta de Información General -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Información General</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 uppercase">Nombre del Producto</label>
+            <p class="text-sm font-medium text-gray-900 mt-1">{{ product()!.name }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 uppercase">Categoría</label>
+            <p class="text-sm font-medium text-gray-900 mt-1">N/A</p>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-gray-400 uppercase">Descripción</label>
+            <p class="text-sm text-gray-600 mt-1 leading-relaxed">
+              {{ product()!.description || 'Sin Descripcion' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galería de Imágenes de Control -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Imágenes Vinculadas</h2>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="relative aspect-square bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+            <img class="w-full h-full object-cover" src="https://unsplash.com" alt="Principal">
+            <span class="absolute top-2 left-2 bg-gray-900/80 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">Principal</span>
+          </div>
+          <div class="relative aspect-square bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+            <img class="w-full h-full object-cover" src="https://unsplash.com" alt="Ángulo 2">
+          </div>
+          <div class="flex items-center justify-center aspect-square border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+            <span class="text-xs text-indigo-600 font-medium">+ Añadir</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Inventario y Métricas Comerciales -->
+    <div class="space-y-6">
+      <!-- Tarjeta de Inventario y Precios -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Inventario y Precios</h2>
+        <div class="space-y-4">
+          <div class="flex justify-between items-center py-2 border-b border-gray-100">
+            <span class="text-sm text-gray-500">Precio de Venta</span>
+            <span class="text-lg font-bold text-gray-900">{{ product()!.price }}</span>
+          </div>
+          <div class="flex justify-between items-center pt-2">
+            <span class="text-sm text-gray-500">Stock Disponible</span>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">{{ product()!.stock }} unidades</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Rendimiento Rápido -->
+      <!-- <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Rendimiento (30 días)</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-gray-50 p-3 rounded-lg">
+            <span class="text-xs text-gray-400 block">Vendido</span>
+            <span class="text-xl font-bold text-gray-900">124</span>
+          </div>
+          <div class="bg-gray-50 p-3 rounded-lg">
+            <span class="text-xs text-gray-400 block">Ingresos</span>
+            <span class="text-xl font-bold text-gray-900">$161,076</span>
+          </div>
+        </div>
+      </div> -->
+    </div>
+  </div>
+</div>
 }

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { ProductService } from '../../../services/product';
 
 @Component({
@@ -10,7 +10,6 @@ import { ProductService } from '../../../services/product';
   styleUrl: './products-create.css',
 })
 export class ProductsCreate {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private productService = inject(ProductService);
   private fb = inject(FormBuilder);
@@ -19,11 +18,11 @@ export class ProductsCreate {
   errorMessage = signal('');
 
   productForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required]],
+    name: ['', [Validators.required], Validators.minLength(3)],
     sku: ['', [Validators.required]],
     description: ['', []],
     price: [0, [Validators.required, Validators.min(0)]],
-    stock: [0, [Validators.required]],
+    stock: [0, [Validators.required], Validators.min(0)],
     active: [true, [Validators.required]],
   });
 
@@ -44,7 +43,16 @@ export class ProductsCreate {
 
       },
       error: (error) => {
-        console.error(error);
+        if (error.status === 422) {
+
+          const errors = error.error.errors;
+
+          if (errors?.sku) {
+            this.productForm.controls.sku.setErrors({
+              server: errors.sku[0]
+            });
+          }
+        }
         this.loading.set(false);
       }
     });

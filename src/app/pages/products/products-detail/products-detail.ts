@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../services/product';
 import { ProductsInterfaces } from '../../../interfaces/products.interfaces';
 
 @Component({
   selector: 'app-products-detail',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './products-detail.html',
   styleUrl: './products-detail.css',
 })
@@ -13,9 +13,8 @@ export class ProductsDetail {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
 
-  productId = '';
   product = signal<ProductsInterfaces | null>(null);
-  loading = signal(true);
+  loading = signal(false);
   error = signal<string | null>(null);
 
   constructor(){
